@@ -1332,7 +1332,8 @@ function exportCircuitSvg() {
     return;
   }
 
-  const source = new XMLSerializer().serializeToString(svg);
+  const exportedSvg = prepareSvgForExport(svg);
+  const source = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(exportedSvg)}`;
   const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -1343,6 +1344,118 @@ function exportCircuitSvg() {
   link.remove();
   URL.revokeObjectURL(url);
   setStatus("Circuit diagram exported as SVG.", "success");
+}
+
+function prepareSvgForExport(svg) {
+  const clone = svg.cloneNode(true);
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  clone.setAttribute("xmlns", svgNamespace);
+  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+  clone.style.background = "#ffffff";
+  clone.style.color = "#111827";
+  clone.style.maxWidth = "none";
+
+  const background = document.createElementNS(svgNamespace, "rect");
+  background.setAttribute("width", "100%");
+  background.setAttribute("height", "100%");
+  background.setAttribute("fill", "white");
+  background.setAttribute("stroke", "none");
+  background.setAttribute("data-export-background", "true");
+  background.style.fill = "#ffffff";
+  background.style.stroke = "none";
+  clone.insertBefore(background, clone.firstChild);
+
+  clone.querySelectorAll("text").forEach((element) => {
+    setExportSvgStyle(element, {
+      fill: "#111827",
+      stroke: "none"
+    });
+    if (element.classList.contains("diagram-label")) {
+      element.style.fontFamily = "Segoe UI, Arial, sans-serif";
+      element.style.fontWeight = "700";
+    } else {
+      element.style.fontFamily = "Cascadia Code, Consolas, monospace";
+    }
+  });
+
+  clone.querySelectorAll("line, polyline").forEach((element) => {
+    setExportSvgStyle(element, {
+      fill: "none",
+      stroke: "#111827"
+    });
+  });
+
+  clone.querySelectorAll("path").forEach((element) => {
+    if (element.closest("marker")) {
+      setExportSvgStyle(element, {
+        fill: "#111827",
+        stroke: "#111827",
+        "stroke-width": "1"
+      });
+      return;
+    }
+
+    if (element.classList.contains("gate-shape") || element.classList.contains("gate")) {
+      setExportSvgStyle(element, {
+        fill: "#ffffff",
+        stroke: "#111827",
+        "stroke-width": "2"
+      });
+      return;
+    }
+
+    setExportSvgStyle(element, {
+      fill: "none",
+      stroke: "#111827",
+      "stroke-width": element.classList.contains("signal-rail") ? "1.6" : "2",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    });
+    if (element.classList.contains("output-wire")) {
+      element.setAttribute("marker-end", "url(#arrowHead)");
+      element.style.markerEnd = "url(#arrowHead)";
+    }
+  });
+
+  clone.querySelectorAll("rect:not([data-export-background])").forEach((element) => {
+    setExportSvgStyle(element, {
+      fill: "#ffffff",
+      stroke: element.classList.contains("cad-bg") ? "none" : "#111827"
+    });
+    if (!element.classList.contains("cad-bg")) {
+      element.style.strokeWidth = element.classList.contains("ff-box") ? "2" : "1.5";
+      element.setAttribute("stroke-width", element.classList.contains("ff-box") ? "2" : "1.5");
+    }
+  });
+
+  clone.querySelectorAll("circle").forEach((element) => {
+    if (element.classList.contains("junction")) {
+      setExportSvgStyle(element, { fill: "#111827", stroke: "none" });
+    } else {
+      setExportSvgStyle(element, {
+        fill: "#ffffff",
+        stroke: "#111827",
+        "stroke-width": "2"
+      });
+    }
+  });
+
+  clone.querySelectorAll("*").forEach((element) => {
+    for (const attribute of [...element.attributes]) {
+      if (/var\s*\(|currentColor/i.test(attribute.value)) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  });
+
+  return clone;
+}
+
+function setExportSvgStyle(element, styles) {
+  Object.entries(styles).forEach(([property, value]) => {
+    element.setAttribute(property, value);
+    element.style.setProperty(property, value);
+  });
 }
 
 function createSchematicLaneLayouts(lanes, variableNames, startY) {
