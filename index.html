@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sequential Circuit Design Automation System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="project-page">
+    <section class="app-window" aria-label="Sequential circuit design automation system">
+      <header class="window-titlebar">
+        <div class="window-brand">
+          <span class="chip-icon" aria-hidden="true"></span>
+          <span>Sequential Circuit Design Automation System</span>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="editor-panel" aria-labelledby="inputTitle">
+          <div class="tab-label input-tab">Input</div>
+          <section class="input-group">
+            <h2>1. Model Type</h2>
+            <label class="radio-line">
+              <input type="radio" name="modelType" value="MEALY" checked>
+              <span>Mealy Model</span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="modelType" value="MOORE">
+              <span>Moore Model</span>
+            </label>
+          </section>
+
+          <section class="input-group">
+            <h2>2. Flip-Flop Type</h2>
+            <select id="ffType" aria-label="Flip-flop type">
+              <option value="JK">JK</option>
+              <option value="T">T</option>
+              <option value="D">D</option>
+              <option value="BOTH">JK + T + D</option>
+            </select>
+            <label class="radio-line">
+              <input type="radio" name="ffTypeRadio" value="JK" checked>
+              <span>JK Flip-Flop</span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="ffTypeRadio" value="T">
+              <span>T Flip-Flop</span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="ffTypeRadio" value="D">
+              <span>D Flip-Flop</span>
+            </label>
+            <label class="radio-line">
+              <input type="radio" name="ffTypeRadio" value="BOTH">
+              <span>JK + T + D</span>
+            </label>
+          </section>
+
+          <section class="input-group state-table-group">
+            <div class="panel-heading">
+              <h2 id="inputTitle">3. State Table Input</h2>
+              <button id="clearBtn" class="light-button" type="button">Clear</button>
+            </div>
+
+            <div class="compact-fields">
+              <label>
+                <span>Input Variables</span>
+                <input type="text" value="X" aria-label="Input variables">
+              </label>
+              <label>
+                <span>Output Variables</span>
+                <input type="text" value="Z" aria-label="Output variables">
+              </label>
+              <label>
+                <span>State Bit Prefix</span>
+                <input id="statePrefix" type="text" value="Q" maxlength="3">
+              </label>
+            </div>
+
+            <label class="table-label">State Table</label>
+            <div class="state-table-editor">
+              <table aria-label="Editable FSM state table">
+                <thead id="stateTableHead">
+                  <tr>
+                    <th>Present State</th>
+                    <th>X</th>
+                    <th>Next State</th>
+                    <th>Z</th>
+                  </tr>
+                </thead>
+                <tbody id="stateTableBody">
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="A" aria-label="Present state row 1"></td>
+                    <td><input class="state-cell input-cell" type="text" value="0" aria-label="Input row 1"></td>
+                    <td><input class="state-cell next-cell" type="text" value="A" aria-label="Next state row 1"></td>
+                    <td><input class="state-cell output-cell" type="text" value="0" aria-label="Output row 1"></td>
+                  </tr>
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="A" aria-label="Present state row 2"></td>
+                    <td><input class="state-cell input-cell" type="text" value="1" aria-label="Input row 2"></td>
+                    <td><input class="state-cell next-cell" type="text" value="B" aria-label="Next state row 2"></td>
+                    <td><input class="state-cell output-cell" type="text" value="0" aria-label="Output row 2"></td>
+                  </tr>
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="B" aria-label="Present state row 3"></td>
+                    <td><input class="state-cell input-cell" type="text" value="0" aria-label="Input row 3"></td>
+                    <td><input class="state-cell next-cell" type="text" value="C" aria-label="Next state row 3"></td>
+                    <td><input class="state-cell output-cell" type="text" value="1" aria-label="Output row 3"></td>
+                  </tr>
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="B" aria-label="Present state row 4"></td>
+                    <td><input class="state-cell input-cell" type="text" value="1" aria-label="Input row 4"></td>
+                    <td><input class="state-cell next-cell" type="text" value="A" aria-label="Next state row 4"></td>
+                    <td><input class="state-cell output-cell" type="text" value="0" aria-label="Output row 4"></td>
+                  </tr>
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="C" aria-label="Present state row 5"></td>
+                    <td><input class="state-cell input-cell" type="text" value="0" aria-label="Input row 5"></td>
+                    <td><input class="state-cell next-cell" type="text" value="A" aria-label="Next state row 5"></td>
+                    <td><input class="state-cell output-cell" type="text" value="1" aria-label="Output row 5"></td>
+                  </tr>
+                  <tr>
+                    <td><input class="state-cell present-cell" type="text" value="C" aria-label="Present state row 6"></td>
+                    <td><input class="state-cell input-cell" type="text" value="1" aria-label="Input row 6"></td>
+                    <td><input class="state-cell next-cell" type="text" value="C" aria-label="Next state row 6"></td>
+                    <td><input class="state-cell output-cell" type="text" value="1" aria-label="Output row 6"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-actions">
+              <button id="addRowBtn" class="light-button" type="button">Add Row</button>
+              <button id="loadExampleBtn" class="light-button" type="button">Load Example</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="output-panel" aria-label="Generated equations and tables">
+          <div class="tab-label blue-tab">Output 1: Flip-Flop Input Equations</div>
+
+          <article class="result-block compact-output-block">
+            <h2>Flip-Flop Input Equations (Simplified)</h2>
+            <div id="encodingOutput" class="state-vars empty-state">No result yet.</div>
+            <div id="equationOutput" class="table-wrap empty-state">No result yet.</div>
+          </article>
+
+          <article class="result-block recommendation-block">
+            <h2>Flip-Flop Recommendation</h2>
+            <div id="recommendationOutput" class="recommendation-output empty-state">No result yet.</div>
+          </article>
+
+          <article class="result-block expression-block">
+            <h2>K-Map</h2>
+            <div id="simplificationOutput" class="equations empty-state">No result yet.</div>
+          </article>
+
+          <article class="result-block state-diagram-block">
+            <h2>State Diagram</h2>
+            <div id="stateDiagramOutput" class="state-diagram empty-state">No result yet.</div>
+          </article>
+
+        </section>
+
+        <aside class="circuit-panel" aria-label="Generated circuit diagram">
+          <div class="tab-label green-tab">Output 2: Sequential Circuit Diagram</div>
+          <article class="result-block diagram-block">
+            <div class="diagram-toolbar">
+              <button id="zoomInBtn" class="tool-button" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+              <button id="zoomOutBtn" class="tool-button" type="button" title="Zoom out" aria-label="Zoom out">-</button>
+              <button id="fullscreenBtn" class="tool-button" type="button" title="Fullscreen" aria-label="Fullscreen">[]</button>
+              <button id="exportSvgBtn" class="tool-button wide-tool" type="button" title="Export SVG" aria-label="Export SVG">SVG</button>
+            </div>
+            <div id="diagramOutput" class="diagram empty-state">No result yet.</div>
+            <p class="diagram-note">Circuit diagram is generated from simplified equations.</p>
+          </article>
+
+          <article class="result-block timing-block">
+            <h2>Timing Diagram Simulator</h2>
+            <div class="timing-controls">
+              <input id="timingSequenceInput" type="text" value="101101" aria-label="Input sequence" placeholder="Input sequence, e.g. 101101">
+              <button id="simulateTimingBtn" class="light-button" type="button">Simulate</button>
+            </div>
+            <div id="timingOutput" class="timing-output empty-state">No timing simulation yet.</div>
+          </article>
+        </aside>
+      </div>
+
+      <footer class="app-footer">
+        <button class="light-button" type="button">1140501 趙昱翔</button>
+        <button id="generateBtn" type="button">Generate</button>
+        <button id="aboutBtn" class="light-button" type="button">About</button>
+      </footer>
+
+      <p id="status" class="status" role="status">Waiting for FSM state table input.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
