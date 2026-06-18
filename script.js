@@ -28,8 +28,7 @@ let diagramZoom = 1;
 generateBtn.addEventListener("click", generateDesign);
 clearBtn.addEventListener("click", () => {
   if (stateTableBody) {
-    const width = getSelectedModelType() === "MEALY" ? 5 : 4;
-    setStateTableRows(Array.from({ length: 6 }, () => Array(width).fill("")));
+    setStateTableRows(Array.from({ length: 6 }, () => Array(4).fill("")));
   } else if (tableInput) {
     tableInput.value = "";
   }
@@ -39,7 +38,7 @@ clearBtn.addEventListener("click", () => {
 
 if (addRowBtn) {
   addRowBtn.addEventListener("click", () => {
-    addStateTableRow(getSelectedModelType() === "MEALY" ? ["", "", "", "", ""] : ["", "", "", ""]);
+    addStateTableRow(["", "", "", ""]);
   });
 }
 
@@ -149,27 +148,27 @@ function readStateTableRows() {
 }
 
 function readMealyTableRows(validate) {
-  const rows = [...stateTableBody.querySelectorAll("tr")].map((row) =>
-    [...row.querySelectorAll(".state-cell")].map((input) => input.value.trim())
-  ).filter((cells) => cells[0] || cells[2]);
+  const rows = [...stateTableBody.querySelectorAll("tr")].map((row) => {
+    const cells = [...row.querySelectorAll(".state-cell")].map((input) => input.value.trim());
+    return {
+      present: cells[0] ?? "",
+      input: cells[1] ?? "",
+      next: cells[2] ?? "",
+      output: cells[3] || "-"
+    };
+  }).filter((row) => row.present || row.next);
 
   if (validate && !rows.length) {
     throw new Error("Please enter at least one FSM state table row.");
   }
 
-  return rows.map((cells, index) => {
-    const [present, input, next, z0, z1] = cells;
-    if (validate && (!present || !input || !next)) {
+  if (validate) rows.forEach((row, index) => {
+    if (!row.present || !row.input || !row.next) {
       throw new Error(`Mealy row ${index + 1} needs Present State, X, and Next State.`);
     }
-
-    return {
-      present,
-      input,
-      next,
-      output: input === "1" ? (z1 || "-") : (z0 || "-")
-    };
   });
+
+  return rows;
 }
 
 function readMooreTableRows(validate) {
@@ -208,9 +207,7 @@ function addStateTableRow(values) {
   const rowIndex = stateTableBody.querySelectorAll("tr").length + 1;
   const row = document.createElement("tr");
   const modelType = getSelectedModelType();
-  const labels = modelType === "MEALY"
-    ? ["Present state", "Input", "Next state", "Z when X=0", "Z when X=1"]
-    : ["Present state", "Input", "Next state", "Output Z"];
+  const labels = ["Present state", "Input", "Next state", modelType === "MEALY" ? "Output" : "Output Z"];
   row.innerHTML = values.map((value, index) => `
     <td>${isBinarySelectCell(index, modelType) ? renderBinarySelect(value, labels[index], rowIndex) : renderTextCell(value, labels[index], rowIndex)}</td>
   `).join("");
@@ -218,9 +215,7 @@ function addStateTableRow(values) {
 }
 
 function isBinarySelectCell(index, modelType) {
-  if (index === 1) return true;
-  if (modelType === "MEALY") return index === 3 || index === 4;
-  return index === 3;
+  return index === 1 || index === 3;
 }
 
 function renderTextCell(value, label, rowIndex) {
@@ -239,21 +234,15 @@ function renderBinarySelect(value, label, rowIndex) {
 
 function normalizeStateTableControls() {
   if (!stateTableBody) return;
-  if (getSelectedModelType() === "MEALY") {
-    const rows = [...stateTableBody.querySelectorAll("tr")].map((row) =>
-      [...row.querySelectorAll(".state-cell")].map((input) => input.value.trim())
-    );
-    setStateTableRows(rows.map((row) => row.length === 5 ? row : [row[0] ?? "", row[1] ?? "0", row[2] ?? "", row[3] ?? "", ""]));
-    return;
-  }
-  const rows = readMooreTableRows(false).map((row) => [row.present, row.input || "0", row.next, row.output === "-" ? "" : row.output]);
+  const reader = getSelectedModelType() === "MEALY" ? readMealyTableRows : readMooreTableRows;
+  const rows = reader(false).map((row) => [row.present, row.input || "0", row.next, row.output === "-" ? "" : row.output]);
   if (rows.length) setStateTableRows(rows);
 }
 
 function renderStateTableHeader(modelType) {
   if (!stateTableHead) return;
   const headers = modelType === "MEALY"
-    ? ["Present State", "X", "Next State", "Z @ X=0", "Z @ X=1"]
+    ? ["Present State", "Input", "Next State", "Output"]
     : ["Present State", "X", "Next State", "Z"];
   stateTableHead.innerHTML = `<tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join("")}</tr>`;
 }
@@ -264,31 +253,20 @@ function getSelectedModelType() {
 
 function convertStateTableMode(targetMode) {
   if (!stateTableBody) return;
-  if (targetMode === "MEALY") {
-    const rows = readMooreTableRows(false).map((row) => [
-      row.present,
-      row.input,
-      row.next,
-      row.input === "0" && row.output !== "-" ? row.output : "",
-      row.input === "1" && row.output !== "-" ? row.output : ""
-    ]);
-    setStateTableRows(rows.length ? rows : Array.from({ length: 6 }, () => ["", "", "", "", ""]));
-    return;
-  }
-
-  const expanded = readMealyTableRows(false).map((row) => [row.present, row.input, row.next, row.output === "-" ? "" : row.output]);
-  setStateTableRows(expanded.length ? expanded : Array.from({ length: 6 }, () => ["", "", "", ""]));
+  const reader = targetMode === "MEALY" ? readMooreTableRows : readMealyTableRows;
+  const rows = reader(false).map((row) => [row.present, row.input, row.next, row.output === "-" ? "" : row.output]);
+  setStateTableRows(rows.length ? rows : Array.from({ length: 6 }, () => ["", "", "", ""]));
 }
 
 function loadExampleRows() {
   if (getSelectedModelType() === "MEALY") {
     setStateTableRows([
-      ["A", "0", "A", "0", ""],
-      ["A", "1", "B", "", "0"],
-      ["B", "0", "C", "1", ""],
-      ["B", "1", "A", "", "0"],
-      ["C", "0", "A", "1", ""],
-      ["C", "1", "C", "", "1"]
+      ["A", "0", "A", "0"],
+      ["A", "1", "B", "0"],
+      ["B", "0", "C", "1"],
+      ["B", "1", "A", "0"],
+      ["C", "0", "A", "1"],
+      ["C", "1", "C", "1"]
     ]);
     return;
   }
